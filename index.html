@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Calificaciones</title>
+    <link rel="stylesheet" href="style-2.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+</head>
+<body>
+    <!-- SECCIÓN DE AUTENTICACIÓN -->
+    <div id="loginForm" class="auth-container">
+        <!-- Login -->
+        <div id="loginSection" class="auth-box">
+            <div class="auth-header">
+                <h1>📚 Sistema de Calificaciones</h1>
+                <p>Inicia sesión para continuar</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Usuario</label>
+                <input type="text" id="loginUsername" class="form-control" placeholder="Tu usuario">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Contraseña</label>
+                <input type="password" id="loginPassword" class="form-control" placeholder="Tu contraseña">
+            </div>
+
+            <button class="btn btn--primary btn--full-width" onclick="app.login()">
+                Iniciar Sesión
+            </button>
+
+            <div class="auth-footer">
+                <p>¿No tienes cuenta? 
+                    <button class="link-button" onclick="app.showRegister()">
+                        Crear una aquí
+                    </button>
+                </p>
+            </div>
+        </div>
+
+        <!-- Registro -->
+        <div id="registerSection" class="auth-box hidden">
+            <div class="auth-header">
+                <h1>Crear Cuenta</h1>
+                <p>Ingresa tus datos</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Nombre completo</label>
+                <input type="text" id="registerFullName" class="form-control" placeholder="Tu nombre">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Usuario</label>
+                <input type="text" id="registerUsername" class="form-control" placeholder="Elige un usuario">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Contraseña</label>
+                <input type="password" id="registerPassword" class="form-control" placeholder="Crea una contraseña">
+            </div>
+
+            <button class="btn btn--primary btn--full-width" onclick="app.register()">
+                Crear Cuenta
+            </button>
+
+            <div class="auth-footer">
+                <p>¿Ya tienes cuenta? 
+                    <button class="link-button" onclick="app.showLogin()">
+                        Inicia sesión aquí
+                    </button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- APLICACIÓN PRINCIPAL -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Encabezado -->
+        <div class="app-header">
+            <div class="header-left">
+                <h1>📚 Sistema de Calificaciones</h1>
+                <p id="userDisplay"></p>
+            </div>
+            <div class="header-right">
+                <span id="saveIndicator" class="save-indicator hidden">💾 Guardando...</span>
+                <button class="btn btn--secondary btn--sm" onclick="app.logout()">
+                    Cerrar Sesión
+                </button>
+            </div>
+        </div>
+
+        <!-- Navegación -->
+        <div class="tab-container">
+            <button class="tab-button active" onclick="app.showTab('subjects')">📚 Materias</button>
+            <button class="tab-button" onclick="app.showTab('students')">👥 Estudiantes</button>
+            <button class="tab-button" onclick="app.showTab('grades')">📊 Calificaciones</button>
+            <button class="tab-button" onclick="app.showTab('reports')">📋 Reportes</button>
+        </div>
+
+        <!-- PESTAÑA: MATERIAS -->
+        <div id="subjectsTab" class="tab-content active">
+            <div class="container">
+                <h2>Gestionar Materias</h2>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Agregar Nueva Materia</h3>
+                        <div class="form-group">
+                            <label class="form-label">Nombre de la Materia</label>
+                            <input type="text" id="subjectName" class="form-control" placeholder="ej: Matemáticas">
+                        </div>
+                        <button class="btn btn--primary" onclick="app.addSubject()">
+                            ➕ Agregar Materia
+                        </button>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 24px;">Mis Materias</h3>
+                <div id="subjectsList" class="subjects-grid"></div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA: ESTUDIANTES -->
+        <div id="studentsTab" class="tab-content hidden">
+            <div class="container">
+                <h2>Gestionar Estudiantes</h2>
+
+                <!-- Agregar Individual -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>➕ Agregar Estudiante Individual</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Selecciona Materia</label>
+                            <select id="studentSubjectSelect" class="form-control">
+                                <option value="">-- Selecciona una materia --</option>
+                            </select>
+                        </div>
+
+                        <div id="studentNameSection" class="hidden">
+                            <div class="form-group">
+                                <label class="form-label">Nombre del Estudiante</label>
+                                <input type="text" id="studentName" class="form-control" placeholder="ej: Juan García">
+                            </div>
+                            <button class="btn btn--primary" onclick="app.addStudent()">
+                                Agregar Estudiante
+                            </button>
+                        </div>
+
+                        <div id="noSubjectsMessage" class="hidden">
+                            <p class="text-secondary">⚠️ Crea materias primero en la pestaña de Materias</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Importar desde Excel -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>📥 Importar Estudiantes desde Excel</h3>
+                        <p class="text-secondary">Carga un archivo Excel con una lista de estudiantes (una por fila en la primera columna)</p>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Selecciona Materia</label>
+                            <select id="importSubjectSelect" class="form-control">
+                                <option value="">-- Selecciona una materia --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Archivo Excel (.xlsx)</label>
+                            <input type="file" id="studentFileInput" class="form-control" accept=".xlsx,.xls">
+                        </div>
+
+                        <button class="btn btn--primary" onclick="app.importStudentsFromFile()">
+                            Importar Estudiantes
+                        </button>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 24px;">Estudiantes por Materia</h3>
+                <div id="studentsList" class="students-list"></div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA: CALIFICACIONES -->
+        <div id="gradesTab" class="tab-content hidden">
+            <div class="container">
+                <h2>Registrar Calificaciones</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Selecciona Materia</label>
+                    <select id="gradesSubjectSelect" class="form-control">
+                        <option value="">-- Selecciona una materia --</option>
+                    </select>
+                </div>
+
+                <div id="gradesMatrixContainer"></div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA: REPORTES -->
+        <div id="reportsTab" class="tab-content hidden">
+            <div class="container">
+                <h2>Reportes de Calificaciones</h2>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Generar Reporte</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Selecciona Materia</label>
+                            <select id="reportSubjectSelect" class="form-control">
+                                <option value="">-- Selecciona una materia --</option>
+                            </select>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn btn--primary" onclick="app.generateReport()">
+                                📊 Generar Reporte
+                            </button>
+                            <button class="btn btn--secondary" onclick="app.printReport()">
+                                🖨️ Imprimir
+                            </button>
+                            <button class="btn btn--secondary" onclick="app.exportToCSV()">
+                                📥 Descargar CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="reportOutput" class="report-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app-3.js"></script>
+</body>
+</html>
